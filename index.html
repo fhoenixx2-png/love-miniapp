@@ -126,7 +126,7 @@
     </div>
 
     <div id="result-box" class="hidden">
-      <pre id="heart-art" class="heart-art" aria-label="Сердце из символов"></pre>
+      <pre id="heart-art" class="heart-art" aria-label="Сердце из сердечек"></pre>
       <p id="result-text">Ура! Я уже всё увидел(а) ❤️</p>
       <button id="close-btn" type="button">Закрыть</button>
     </div>
@@ -211,12 +211,11 @@
       container.classList.remove("is-done");
 
       const nodes = [];
-      const glyphs = ["♥", "♡", "❤", "·"];
 
-      HEART_TEMPLATE.forEach((line, rowIdx) => {
+      HEART_TEMPLATE.forEach((line) => {
         const lineEl = document.createElement("div");
 
-        [...line].forEach((ch, colIdx) => {
+        [...line].forEach((ch) => {
           if (ch === " ") {
             lineEl.appendChild(document.createTextNode(" "));
             return;
@@ -277,7 +276,5 @@
       tg?.close();
     });
   </script>
-</body>
-</html>
 </body>
 </html>
