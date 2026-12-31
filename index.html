@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Важный вопрос</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #ff8fab, #1e1b2e 70%);
+      color: #fff;
+      overflow: hidden;
+    }
+    .card {
+      text-align: center;
+      padding: 28px 22px;
+      border-radius: 24px;
+      background: rgba(20, 18, 32, 0.72);
+      backdrop-filter: blur(12px);
+      max-width: 340px;
+      width: 90%;
+      position: relative;
+    }
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      position: relative;
+      min-height: 48px;
+    }
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #yes { background: #ff4d6d; color: #fff; }
+    #no  { background: #3a3552; color: #e5e2f0; position: relative; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 id="title">Привет!</h2>
+    <p>Пойдёшь со мной на свидание?</p>
+    <div class="actions">
+      <button id="yes">Да 💖</button>
+      <button id="no">Нет</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+    if (user?.first_name) {
+      document.getElementById("title").textContent = `Привет, ${user.first_name}!`;
+    }
+
+    document.getElementById("yes").addEventListener("click", () => {
+      tg.sendData(JSON.stringify({ answer: "yes" }));
+      tg.close();
+    });
+
+    const noBtn = document.getElementById("no");
+    const moveNo = () => {
+      const dx = (Math.random() - 0.5) * 180;
+      const dy = (Math.random() - 0.5) * 120;
+      noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+    };
+    noBtn.addEventListener("mouseenter", moveNo);
+    noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); moveNo(); });
+  </script>
+</body>
+</html>
