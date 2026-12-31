@@ -112,6 +112,12 @@
       color: #fff;
       margin-top: 6px;
     }
+
+    .hint {
+      font-size: 13px;
+      opacity: 0.72;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
@@ -129,12 +135,14 @@
       <pre id="heart-art" class="heart-art" aria-label="Сердце из сердечек"></pre>
       <p id="result-text">Ура! Я уже всё увидел(а) ❤️</p>
       <button id="close-btn" type="button">Закрыть</button>
+      <p id="close-hint" class="hint hidden">Если окно не закрылось само — закрой его крестиком сверху.</p>
     </div>
   </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
     tg?.expand();
+    tg?.ready?.();
 
     const user = tg?.initDataUnsafe?.user;
     if (user?.first_name) {
@@ -149,11 +157,28 @@
     const resultText = document.getElementById("result-text");
     const heartArt = document.getElementById("heart-art");
     const closeBtn = document.getElementById("close-btn");
+    const closeHint = document.getElementById("close-hint");
 
-    const noPhrases = ["Нет", "Точно?", "Ну подумай", "Мимо!", "Почти!", "Не-а"];
+    const noPhrases = [
+      "Нет",
+      "Точно?",
+      "Ну подумай",
+      "Мимо!",
+      "Почти!",
+      "Не-а",
+      "Ой, улетела",
+      "Снова мимо",
+      "Ну серьёзно?",
+      "Дай шанс",
+      "Кнопка в отпуске",
+      "Попробуй ещё раз",
+      "А если кофе?",
+      "Ладно, почти сдалась"
+    ];
     const finalNoPhrase = "Сдаюсь, жми Да";
-    const surrenderAfter = 6;
+    const surrenderAfter = 14;
     let noAttempts = 0;
+    let dataSent = false;
 
     function moveNo(e) {
       e?.preventDefault();
@@ -181,7 +206,7 @@
 
       noBtn.style.left = `${nextX}px`;
       noBtn.style.top = `${nextY}px`;
-      noBtn.style.transform = `scale(${Math.max(0.72, 1 - noAttempts * 0.04)})`;
+      noBtn.style.transform = `scale(${Math.max(0.7, 1 - noAttempts * 0.025)})`;
 
       if (noAttempts >= surrenderAfter) {
         noBtn.textContent = finalNoPhrase;
@@ -252,6 +277,15 @@
       }, totalTime);
     }
 
+    function sendYesOnce() {
+      if (dataSent) return;
+      dataSent = true;
+      const payload = JSON.stringify({ answer: "yes", no_attempts: noAttempts });
+      if (tg && typeof tg.sendData === "function" && tg.initData) {
+        tg.sendData(payload);
+      }
+    }
+
     yesBtn.addEventListener("click", () => {
       questionBox.classList.add("hidden");
       resultBox.classList.remove("hidden");
@@ -261,20 +295,30 @@
           ? `Ура! Попыток нажать «Нет»: ${noAttempts} — но всё равно выбрала «Да» ❤️`
           : "Ура! Я уже всё увидел(а) ❤️";
 
-      const payload = JSON.stringify({ answer: "yes", no_attempts: noAttempts });
-
       renderSymbolHeart(heartArt, () => {
         setTimeout(() => {
-          if (tg) {
-            tg.sendData(payload);
-          }
+          sendYesOnce();
         }, 1100);
       });
     });
 
-    closeBtn.addEventListener("click", () => {
-      tg?.close();
-    });
+    function closeMiniApp() {
+      sendYesOnce();
+      try {
+        if (tg && typeof tg.close === "function") {
+          tg.close();
+        }
+      } catch (_) {}
+
+      setTimeout(() => {
+        try {
+          window.close();
+        } catch (_) {}
+        closeHint.classList.remove("hidden");
+      }, 150);
+    }
+
+    closeBtn.addEventListener("click", closeMiniApp);
   </script>
 </body>
 </html>
